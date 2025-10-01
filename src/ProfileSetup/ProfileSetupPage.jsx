@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import { FaUser, FaHeartbeat, FaRunning, FaBrain, FaPhone, FaMapMarkerAlt, FaCheck } from 'react-icons/fa';
 
 import BasicInfo from './BasicInfo';
 import HealthInfo from './HealthInfo';
@@ -15,6 +16,15 @@ const ProfileSetupPage = () => {
   const [profileData, setProfileData] = useState({});
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
+
+  const steps = [
+    { id: 1, title: 'Basic Info', icon: FaUser, color: '#4CAF50' },
+    { id: 2, title: 'Health Info', icon: FaHeartbeat, color: '#2196F3' },
+    { id: 3, title: 'Lifestyle', icon: FaRunning, color: '#FF9800' },
+    { id: 4, title: 'Mental Wellbeing', icon: FaBrain, color: '#9C27B0' },
+    { id: 5, title: 'Emergency Contact', icon: FaPhone, color: '#F44336' },
+    { id: 6, title: 'Location', icon: FaMapMarkerAlt, color: '#607D8B' }
+  ];
 
   const handleNext = (section, data) => {
     const updatedData = { ...profileData, [section]: data };
@@ -48,8 +58,7 @@ const ProfileSetupPage = () => {
         },
         { merge: true }
       );
-      alert("Your profile is ready 🎉 Thanks for joining HealHub!");
-      navigate('/dashboard');
+      navigate('/registration-success');
     } catch (e) {
       console.error("Error saving profile: ", e);
       alert("Failed to save profile. Please try again.");
@@ -79,7 +88,47 @@ const ProfileSetupPage = () => {
 
   return (
     <div className="profile-setup-container">
-      {saving ? <div>Saving your profile...</div> : renderStep()}
+      <div className="setup-progress">
+        <div className="steps-indicator">
+          {steps.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div
+                key={s.id}
+                className={`step-item ${s.id === step ? 'active' : ''} ${
+                  s.id < step ? 'completed' : ''
+                }`}
+                style={{ '--step-color': s.color }}
+              >
+                <div className="step-icon">
+                  {s.id < step ? <FaCheck /> : <Icon />}
+                </div>
+                <div className="step-label">{s.title}</div>
+                {s.id < steps.length && (
+                  <div className="step-connector" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="progress-bar">
+          <div
+            className="progress-fill"
+            style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}
+          />
+        </div>
+      </div>
+      
+      <div className="setup-content">
+        {saving ? (
+          <div className="saving-overlay">
+            <div className="saving-spinner" />
+            <p>Saving your profile...</p>
+          </div>
+        ) : (
+          renderStep()
+        )}
+      </div>
     </div>
   );
 };

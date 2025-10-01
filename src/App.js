@@ -16,7 +16,8 @@ import AppointmentForm from "./components/AppointmentForm";
 import Insight from "./components/Insight";
 import MyProfile from "./components/MyProfile";
 import ProfileSetupPage from "./ProfileSetup/ProfileSetupPage.jsx";
-import Chattr from "./pages/Chattr"; // ✅ NEW IMPORT
+import Chattr from "./pages/Chattr";
+import RegistrationSuccess from "./components/RegistrationSuccess";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -70,7 +71,11 @@ function App() {
         <Route path="/about" element={<AboutUs />} />
         <Route path="/chatspace" element={<ChatSpace />} />
         <Route path="/appointment" element={<AppointmentForm />} />
-        <Route path="/chattr" element={user ? <Chattr /> : <Navigate to="/" />} /> {/* ✅ NEW ROUTE */}
+        <Route path="/chattr" element={user ? <Chattr /> : <Navigate to="/" />} />
+        <Route
+          path="/registration-success"
+          element={user ? <RegistrationSuccess /> : <Navigate to="/" />}
+        />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>
